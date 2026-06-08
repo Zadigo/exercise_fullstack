@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 import subprocess
 import sys
 
@@ -6,12 +6,15 @@ import sys
 class Command(BaseCommand):
     help = 'Start the gRPC server'
 
+    def add_arguments(self, parser):
+        pass
+
     def handle(self, *args, **kwargs):
         try:
             subprocess.run(
                 [
                     sys.executable,
-                    'cart/grpcserver.py'
+                    'products/grpcserver.py'
                 ],
                 check=True
             )
