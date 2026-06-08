@@ -18,20 +18,23 @@ func (a *App) loadRoutes() {
 	router.Use(middleware.Recoverer)
 	router.Use(middleware.Timeout(60 * time.Second))
 
-	a.loadBaseRoutes(router)
-	a.loadAuthRoutes(router)
+	// a.loadBaseRoutes(router)
+	// a.loadAuthRoutes(router)
+	router.Route("/v1/auth", a.loadAuthRoutes)
+	router.Route("/v1/health", a.loadBaseRoutes)
 
 	a.router = router
 }
 
-func (a *App) loadBaseRoutes(r *chi.Mux) {
+func (a *App) loadBaseRoutes(r chi.Router) {
 	baseRoutes := handlers.BaseHandler{}
 	r.Get("/health", baseRoutes.Health)
 }
 
-func (a *App) loadAuthRoutes(r *chi.Mux) {
+func (a *App) loadAuthRoutes(r chi.Router) {
 	authHandler := handlers.NewAuthenticationHandler(a.ctx)
 
 	r.Post("/login", authHandler.Login)
+	r.Post("/signup", authHandler.Signup)
 	r.Post("/verify", authHandler.Verify)
 }

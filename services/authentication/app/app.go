@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -19,10 +20,15 @@ type App struct {
 }
 
 func (a *App) Start() error {
-	log.Print("🚀 Starting Payment service...")
+	log.Print("🚀 Starting Authentication service...")
+
+	port := os.Getenv("GO_PORT")
+	if port == "" {
+		port = "9000"
+	}
 
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              ":" + port,
 		Handler:           a.router,
 		ReadHeaderTimeout: time.Duration(1 * time.Minute),
 	}
@@ -30,7 +36,7 @@ func (a *App) Start() error {
 	errorChannel := make(chan error, 1)
 
 	go func() {
-		log.Print("🟢 Server waiting for connections...")
+		log.Printf("🟢 Server waiting for connections on port %s...", port)
 		errorChannel <- server.ListenAndServe()
 	}()
 
