@@ -6,4 +6,4 @@ class TestGrpc(TestCase):
     def test_call_grpc(self):
         response = self.client.get('/grpc/products/call-grpc/')
         self.assertEqual(response.status_code, 200)
-        print(response.json())
+        self.assertIn('message', response.json())

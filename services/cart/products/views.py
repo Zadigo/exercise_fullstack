@@ -4,11 +4,14 @@ from grpc import RpcError
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
-
+from django.http.request import HttpRequest
 from products.protos import auth_pb2_grpc, auth_pb2
+import logging
+
+logger = logging.getLogger('grpc')
 
 
-def call_grpc(request):
+def call_grpc(request: HttpRequest):
     with grpc.insecure_channel('localhost:50051') as channel:
         stub = auth_pb2_grpc.AuthServiceStub(channel)
         request_message = auth_pb2.MessageRequest(name="John Doe")
@@ -19,6 +22,9 @@ def call_grpc(request):
 
 def handle_grpc_error(error: RpcError) -> JsonResponse:
     """Handles gRPC errors and returns a user-friendly JSON response."""
+    logger.error(
+        f"gRPC error occurred: {error.details()} (code: {error.code()})"
+    )
 
     status_code = error.code()
     details = error.details()
@@ -44,13 +50,12 @@ def handle_grpc_error(error: RpcError) -> JsonResponse:
 
 @csrf_exempt
 @require_http_methods(['POST'])
-def create_user(request):
+def create_user(request: HttpRequest) -> JsonResponse:
     try:
         data: dict[str, str] = json.loads(request.body.decode('utf-8'))
     except Exception as e:
         return JsonResponse({'success': False, 'message': f'Invalid JSON: {str(e)}'}, status=400)
     else:
-        # Validate required fields
         username = data.get('username')
         email = data.get('email')
         password = data.get('password')
@@ -61,7 +66,7 @@ def create_user(request):
                 'message': 'Missing required fields'
             }, status=400)
 
-    print("I am here")
+    logger.info("I am here")
 
     try:
         with grpc.insecure_channel('localhost:50051') as channel:

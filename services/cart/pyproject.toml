@@ -14,6 +14,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "coverage>=7.14.1",
+    "factory-boy>=3.3.3",
     "pytest>=9.0.3",
     "pytest-aio>=2.1.7",
     "pytest-cov>=7.1.0",

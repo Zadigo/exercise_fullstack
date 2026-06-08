@@ -7,16 +7,13 @@ import sys
 import django
 import pathlib
 from concurrent import futures
+from grpc._server import _Context
 
 GRPC_SERVER_DIR = pathlib.Path(__file__).parent.absolute()
 
 sys.path.append(str(GRPC_SERVER_DIR))
 
-# sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-# Change 'my_project' to your actual project name
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'cart.settings')
-
 django.setup()
 
 proto_generated_dir = GRPC_SERVER_DIR.joinpath('protos')
@@ -24,18 +21,21 @@ proto_generated_dir = GRPC_SERVER_DIR.joinpath('protos')
 sys.path.append(str(proto_generated_dir))
 
 
-class MyServiceServicer(auth_pb2_grpc.AuthServiceServicer):
-    def GetMessage(self, request, context):
+class AuthServiceServicer(auth_pb2_grpc.AuthServiceServicer):
+    def GetMessage(self, request, context: _Context):
         response = auth_pb2.MessageResponse()
         response.message = f"Hello, {request.name}!"
         return response
 
-    def CreateUser(self, request, context):
-        # Example logic for user creation
+    def CreateUser(self, request, context: _Context):
         if not request.username or not request.email or not request.password:
             return auth_pb2.CreateUserResponse(success=False, message="Invalid input")
 
         user_model = get_user_model()
+        qs = user_model.objects.filter(email=request.email)
+        if qs.exists():
+            return auth_pb2.CreateUserResponse(success=False, message="Email already exists")
+
         user_model.objects.create_user(
             email=request.email,
             username=request.username,
@@ -50,7 +50,7 @@ def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
 
     auth_pb2_grpc.add_AuthServiceServicer_to_server(
-        MyServiceServicer(),
+        AuthServiceServicer(),
         server
     )
 
@@ -68,4 +68,9 @@ def serve():
 
 
 if __name__ == '__main__':
-    serve()
+    try:
+        serve()
+    except Exception as e:
+        print(f"Server error: {str(e)}")
+    except KeyboardInterrupt:
+        print("Server stopped by user")
