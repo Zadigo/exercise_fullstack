@@ -55,8 +55,8 @@ func CreateLoginRecorder(t *testing.T) *httptest.ResponseRecorder {
 func CreateSignupRecorder(t *testing.T) *httptest.ResponseRecorder {
 	authHandler := handlers.NewAuthenticationHandler(t.Context())
 	return CreatePostRecorder(t, authHandler.Signup, "/auth/v1/signup", handlers.SignupRequest{
-		Username:             "new-test-user",
-		Password:             "newtestpassword",
-		PasswordConfirmation: "newtestpassword",
+		Username:        "new-test-user",
+		Password:        "newtestpassword",
+		PasswordConfirm: "newtestpassword",
 	})
 }

@@ -22,9 +22,9 @@ type AuthTokenResponse struct {
 }
 
 type SignupRequest struct {
-	Username             string `json:"username"`
-	Password             string `json:"password"`
-	PasswordConfirmation string `json:"password_confirmation"`
+	Username        string `json:"username"`
+	Password        string `json:"password"`
+	PasswordConfirm string `json:"password_confirm"`
 }
 
 func (h *AuthenticationHandler) Login(w http.ResponseWriter, r *http.Request) {
@@ -144,52 +144,17 @@ func (h *AuthenticationHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = SendRequest("http://127.0.0.1:8000/accounts/v1/signup/", http.MethodPost, bytes.NewBuffer(data), &models.AuthTokenResponse{})
+	responseData := &models.AuthTokenResponse{}
+	err = SendRequest("http://127.0.0.1:8000/accounts/v1/signup", http.MethodPost, bytes.NewBuffer(data), responseData)
 	if err != nil {
 		JsonResponse(w, DefaultErrorResponse{
-			Detail:  "Failed to send signup request",
+			Detail:  err.Error(),
 			Message: "Internal Server Error",
 		}, http.StatusInternalServerError)
 		return
+	} else {
+		JsonResponse(w, map[string]string{"message": "Signup successful"}, http.StatusCreated)
 	}
-
-	// response, err := http.Post("http://127.0.0.1:8000/accounts/v1/signup/", "application/json", bytes.NewBuffer(data))
-	// if err != nil {
-	// 	JsonResponse(w, DefaultErrorResponse{
-	// 		Detail:  "Failed to send signup request",
-	// 		Message: "Internal Server Error",
-	// 	}, http.StatusInternalServerError)
-	// 	return
-	// }
-
-	// responseData := &models.AuthTokenResponse{}
-	// err = json.NewDecoder(response.Body).Decode(responseData)
-	// if err != nil {
-	// 	JsonResponse(w, DefaultErrorResponse{
-	// 		Detail:  "Failed to decode signup response",
-	// 		Message: "Internal Server Error",
-	// 	}, http.StatusInternalServerError)
-	// 	return
-	// }
-
-	// if response.StatusCode != http.StatusCreated {
-	// 	JsonResponse(w, DefaultErrorResponse{
-	// 		Detail:  responseData.Detail,
-	// 		Message: "Bad Request",
-	// 	}, http.StatusBadRequest)
-	// 	return
-	// }
-
-	// defer response.Body.Close()
-	// if response.StatusCode != http.StatusCreated {
-	// 	JsonResponse(w, DefaultErrorResponse{
-	// 		Detail:  "Signup failed",
-	// 		Message: "Bad Request",
-	// 	}, http.StatusBadRequest)
-	// 	return
-	// }
-
-	JsonResponse(w, map[string]string{"message": "Signup successful"}, http.StatusCreated)
 }
 
 func NewAuthenticationHandler(ctx context.Context) *AuthenticationHandler {

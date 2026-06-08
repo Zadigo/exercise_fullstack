@@ -64,6 +64,11 @@ func SendRequest[T any](requestUrl string, method string, data io.Reader, respon
 		return fmt.Errorf("Received non-200 response code: %s", body)
 	}
 
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("Received non-200 response code: %s", body)
+	}
+
 	err = json.NewDecoder(resp.Body).Decode(&response)
 	if err != nil {
 		return err

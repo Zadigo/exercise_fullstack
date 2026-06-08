@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.db import IntegrityError
 
 
 class SignupSerializer(serializers.Serializer):
@@ -26,10 +27,15 @@ class SignupSerializer(serializers.Serializer):
 
         validate_password(data['password'])
 
-        user = get_user_model().objects.create_user(
-            username=data['username'],
-            password=data['password']
-        )
+        try:
+            user = get_user_model().objects.create_user(
+                username=data['username'],
+                password=data['password']
+            )
+        except IntegrityError:
+            raise serializers.ValidationError("User with this username already exists.")
+        except Exception as e:
+            raise serializers.ValidationError(str(e))
 
         # Logic so that the user can activate their account via email can be added here
 
