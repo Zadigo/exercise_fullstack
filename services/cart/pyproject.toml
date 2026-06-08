@@ -1,0 +1,12 @@
+[project]
+name = "cart"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.0.6",
+    "django-environ>=0.13.0",
+    "grpcio>=1.81.0",
+    "grpcio-tools>=1.81.0",
+]
