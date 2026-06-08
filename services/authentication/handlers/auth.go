@@ -144,7 +144,7 @@ func (h *AuthenticationHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := http.Post("http://127.0.0.1:8000/v1/auth/signup/", "application/json", bytes.NewBuffer(data))
+	err = SendRequest("http://127.0.0.1:8000/accounts/v1/signup/", http.MethodPost, bytes.NewBuffer(data), &models.AuthTokenResponse{})
 	if err != nil {
 		JsonResponse(w, DefaultErrorResponse{
 			Detail:  "Failed to send signup request",
@@ -153,32 +153,41 @@ func (h *AuthenticationHandler) Signup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responseData := &models.AuthTokenResponse{}
-	err = json.NewDecoder(response.Body).Decode(responseData)
-	if err != nil {
-		JsonResponse(w, DefaultErrorResponse{
-			Detail:  "Failed to decode signup response",
-			Message: "Internal Server Error",
-		}, http.StatusInternalServerError)
-		return
-	}
+	// response, err := http.Post("http://127.0.0.1:8000/accounts/v1/signup/", "application/json", bytes.NewBuffer(data))
+	// if err != nil {
+	// 	JsonResponse(w, DefaultErrorResponse{
+	// 		Detail:  "Failed to send signup request",
+	// 		Message: "Internal Server Error",
+	// 	}, http.StatusInternalServerError)
+	// 	return
+	// }
 
-	if response.StatusCode != http.StatusCreated {
-		JsonResponse(w, DefaultErrorResponse{
-			Detail:  responseData.Detail,
-			Message: "Bad Request",
-		}, http.StatusBadRequest)
-		return
-	}
+	// responseData := &models.AuthTokenResponse{}
+	// err = json.NewDecoder(response.Body).Decode(responseData)
+	// if err != nil {
+	// 	JsonResponse(w, DefaultErrorResponse{
+	// 		Detail:  "Failed to decode signup response",
+	// 		Message: "Internal Server Error",
+	// 	}, http.StatusInternalServerError)
+	// 	return
+	// }
 
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusCreated {
-		JsonResponse(w, DefaultErrorResponse{
-			Detail:  "Signup failed",
-			Message: "Bad Request",
-		}, http.StatusBadRequest)
-		return
-	}
+	// if response.StatusCode != http.StatusCreated {
+	// 	JsonResponse(w, DefaultErrorResponse{
+	// 		Detail:  responseData.Detail,
+	// 		Message: "Bad Request",
+	// 	}, http.StatusBadRequest)
+	// 	return
+	// }
+
+	// defer response.Body.Close()
+	// if response.StatusCode != http.StatusCreated {
+	// 	JsonResponse(w, DefaultErrorResponse{
+	// 		Detail:  "Signup failed",
+	// 		Message: "Bad Request",
+	// 	}, http.StatusBadRequest)
+	// 	return
+	// }
 
 	JsonResponse(w, map[string]string{"message": "Signup successful"}, http.StatusCreated)
 }

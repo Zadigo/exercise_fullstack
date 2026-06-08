@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -48,12 +49,20 @@ func SendRequest[T any](requestUrl string, method string, data io.Reader, respon
 	}
 
 	client.Header.Set("Content-Type", "application/json")
+	client.Header.Set("Accept", "application/json")
 
 	resp, err := http.DefaultClient.Do(client)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
+
+	// On 404 codes, the endpoint sometimes returns a string
+	// body as opposed to a JSON object
+	if resp.StatusCode == http.StatusNotFound {
+		body, _ := io.ReadAll(resp.Body)
+		return fmt.Errorf("Received non-200 response code: %s", body)
+	}
 
 	err = json.NewDecoder(resp.Body).Decode(&response)
 	if err != nil {
