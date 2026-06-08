@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-import protos.auth_pb2 as auth__pb2
+import products.protos.auth_pb2 as auth__pb2
 
 GRPC_GENERATED_VERSION = '1.81.0'
 GRPC_VERSION = grpc.__version__
@@ -11,7 +11,8 @@ _version_not_supported = False
 
 try:
     from grpc._utilities import first_version_is_lower
-    _version_not_supported = first_version_is_lower(GRPC_VERSION, GRPC_GENERATED_VERSION)
+    _version_not_supported = first_version_is_lower(
+        GRPC_VERSION, GRPC_GENERATED_VERSION)
 except ImportError:
     _version_not_supported = True
 
@@ -35,15 +36,15 @@ class AuthServiceStub:
             channel: A grpc.Channel.
         """
         self.GetMessage = channel.unary_unary(
-                '/AuthService/GetMessage',
-                request_serializer=auth__pb2.MessageRequest.SerializeToString,
-                response_deserializer=auth__pb2.MessageResponse.FromString,
-                _registered_method=True)
+            '/AuthService/GetMessage',
+            request_serializer=auth__pb2.MessageRequest.SerializeToString,
+            response_deserializer=auth__pb2.MessageResponse.FromString,
+            _registered_method=True)
         self.CreateUser = channel.unary_unary(
-                '/AuthService/CreateUser',
-                request_serializer=auth__pb2.CreateUserRequest.SerializeToString,
-                response_deserializer=auth__pb2.CreateUserResponse.FromString,
-                _registered_method=True)
+            '/AuthService/CreateUser',
+            request_serializer=auth__pb2.CreateUserRequest.SerializeToString,
+            response_deserializer=auth__pb2.CreateUserResponse.FromString,
+            _registered_method=True)
 
 
 class AuthServiceServicer:
@@ -66,38 +67,39 @@ class AuthServiceServicer:
 
 def add_AuthServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'GetMessage': grpc.unary_unary_rpc_method_handler(
-                    servicer.GetMessage,
-                    request_deserializer=auth__pb2.MessageRequest.FromString,
-                    response_serializer=auth__pb2.MessageResponse.SerializeToString,
-            ),
-            'CreateUser': grpc.unary_unary_rpc_method_handler(
-                    servicer.CreateUser,
-                    request_deserializer=auth__pb2.CreateUserRequest.FromString,
-                    response_serializer=auth__pb2.CreateUserResponse.SerializeToString,
-            ),
+        'GetMessage': grpc.unary_unary_rpc_method_handler(
+            servicer.GetMessage,
+            request_deserializer=auth__pb2.MessageRequest.FromString,
+            response_serializer=auth__pb2.MessageResponse.SerializeToString,
+        ),
+        'CreateUser': grpc.unary_unary_rpc_method_handler(
+            servicer.CreateUser,
+            request_deserializer=auth__pb2.CreateUserRequest.FromString,
+            response_serializer=auth__pb2.CreateUserResponse.SerializeToString,
+        ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'AuthService', rpc_method_handlers)
+        'AuthService', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
     server.add_registered_method_handlers('AuthService', rpc_method_handlers)
 
-
  # This class is part of an EXPERIMENTAL API.
+
+
 class AuthService:
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
     def GetMessage(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+                   target,
+                   options=(),
+                   channel_credentials=None,
+                   call_credentials=None,
+                   insecure=False,
+                   compression=None,
+                   wait_for_ready=None,
+                   timeout=None,
+                   metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,
@@ -116,15 +118,15 @@ class AuthService:
 
     @staticmethod
     def CreateUser(request,
-            target,
-            options=(),
-            channel_credentials=None,
-            call_credentials=None,
-            insecure=False,
-            compression=None,
-            wait_for_ready=None,
-            timeout=None,
-            metadata=None):
+                   target,
+                   options=(),
+                   channel_credentials=None,
+                   call_credentials=None,
+                   insecure=False,
+                   compression=None,
+                   wait_for_ready=None,
+                   timeout=None,
+                   metadata=None):
         return grpc.experimental.unary_unary(
             request,
             target,

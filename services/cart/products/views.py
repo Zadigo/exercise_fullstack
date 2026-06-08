@@ -5,12 +5,12 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
 
-from protos import auth_pb2_grpc, auth_pb2
+from products.protos import auth_pb2_grpc, auth_pb2
 
 
 def call_grpc(request):
     with grpc.insecure_channel('localhost:50051') as channel:
-        stub = auth_pb2_grpc.MyServiceStub(channel)
+        stub = auth_pb2_grpc.AuthServiceStub(channel)
         request_message = auth_pb2.MessageRequest(name="John Doe")
         response = stub.GetMessage(request_message)
 
@@ -67,7 +67,7 @@ def create_user(request):
         with grpc.insecure_channel('localhost:50051') as channel:
             print("gRPC receive")
 
-            stub = auth_pb2_grpc.MyServiceStub(channel)
+            stub = auth_pb2_grpc.AuthServiceStub(channel)
 
             # Example user data
             user_request = auth_pb2.CreateUserRequest(

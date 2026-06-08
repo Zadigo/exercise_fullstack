@@ -1,4 +1,4 @@
-from protos import auth_pb2_grpc, auth_pb2
+from products.protos import auth_pb2_grpc, auth_pb2
 from django.contrib.auth import get_user_model
 import grpc
 import time
