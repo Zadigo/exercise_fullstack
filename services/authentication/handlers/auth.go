@@ -23,6 +23,7 @@ type AuthTokenResponse struct {
 
 type SignupRequest struct {
 	Username        string `json:"username"`
+	Email           string `json:"email"`
 	Password        string `json:"password"`
 	PasswordConfirm string `json:"password_confirm"`
 }
@@ -50,10 +51,6 @@ func (h *AuthenticationHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	headers := http.Header{}
-	headers.Set("Content-Type", "application/json")
-	headers.Set("Accept", "application/json")
-
 	buffer, err := json.Marshal(credentials)
 	if err != nil {
 		log.Printf("Failed to marshal credentials: %v", err)
@@ -66,25 +63,10 @@ func (h *AuthenticationHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	request, err := http.NewRequest("POST", backend.String(), bytes.NewBuffer(buffer))
-
-	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Accept", "application/json")
-
+	responseData := &AuthTokenResponse{}
+	err = SendRequest(backend.String(), http.MethodPost, bytes.NewBuffer(buffer), responseData)
 	if err != nil {
-		log.Printf("Failed to create authentication request: %v", err)
-
-		JsonResponse(w, DefaultErrorResponse{
-			Detail:  "Failed to create authentication request",
-			Message: "Internal Server Error",
-		}, http.StatusInternalServerError)
-
-		return
-	}
-
-	response, err := http.DefaultClient.Do(request)
-	if err != nil {
-		log.Printf("Failed to send request: %v", err)
+		log.Printf("Failed to send authentication request: %v", err)
 
 		JsonResponse(w, DefaultErrorResponse{
 			Detail:  "Failed to authenticate",
@@ -92,32 +74,9 @@ func (h *AuthenticationHandler) Login(w http.ResponseWriter, r *http.Request) {
 		}, http.StatusInternalServerError)
 
 		return
+	} else {
+		JsonResponse(w, map[string]string{"message": "Login successful"}, http.StatusOK)
 	}
-
-	defer response.Body.Close()
-
-	responseData := &models.AuthTokenResponse{}
-	err = json.NewDecoder(response.Body).Decode(responseData)
-	if err != nil {
-		log.Printf("Failed to decode authentication response: %v", err)
-
-		JsonResponse(w, DefaultErrorResponse{
-			Detail:  "Failed to decode authentication response",
-			Message: "Internal Server Error",
-		}, http.StatusInternalServerError)
-
-		return
-	}
-
-	if response.StatusCode != http.StatusOK {
-		log.Printf("Authentication failed: %s", responseData.Detail)
-		message := DefaultErrorResponse{Detail: "Authentication failed", Message: "Unauthorized"}
-		JsonResponse(w, message, http.StatusUnauthorized)
-
-		return
-	}
-
-	JsonResponse(w, responseData, http.StatusOK)
 }
 
 func (h *AuthenticationHandler) Verify(w http.ResponseWriter, r *http.Request) {

@@ -10,3 +10,4 @@ type AuthTokenResponse struct {
 	Refresh string `json:"refresh"`
 	Detail  string `json:"detail,omitempty"`
 }
+

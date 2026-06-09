@@ -38,8 +38,8 @@ func CreateLoginRecorder(t *testing.T) *httptest.ResponseRecorder {
 	recorder := httptest.NewRecorder()
 
 	credentials, _ := json.Marshal(map[string]string{
-		"username": "test-user",
-		"password": "testpassword",
+		"username": "Zadigo",
+		"password": "touparet",
 	})
 
 	buffer := bytes.NewBuffer(credentials)
@@ -56,6 +56,7 @@ func CreateSignupRecorder(t *testing.T) *httptest.ResponseRecorder {
 	authHandler := handlers.NewAuthenticationHandler(t.Context())
 	return CreatePostRecorder(t, authHandler.Signup, "/auth/v1/signup", handlers.SignupRequest{
 		Username:        "new-test-user",
+		Email:           "new-test-user@example.com",
 		Password:        "newtestpassword",
 		PasswordConfirm: "newtestpassword",
 	})

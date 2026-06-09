@@ -9,7 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-co-op/gocron"
-	"github.com/go-redis/redis"
+	"github.com/redis/go-redis/v9"
 )
 
 type App struct {
@@ -58,7 +58,7 @@ func (a *App) loadRedis() {
 		DB:   0,
 	})
 
-	cmd := client.Ping()
+	cmd := client.Ping(a.ctx)
 	if cmd.Err() != nil {
 		panic(cmd.Err())
 	}

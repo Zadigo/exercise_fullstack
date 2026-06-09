@@ -18,7 +18,7 @@ func TestSignup(t *testing.T) {
 	})
 }
 
-func TestNewAuth(t *testing.T) {
+func TestLogin(t *testing.T) {
 	recorder := CreateLoginRecorder(t)
 
 	t.Run("should login", func(t *testing.T) {
